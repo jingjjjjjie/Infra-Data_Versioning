@@ -1,0 +1,5 @@
+lakefs
+requests
+boto3
+pandas
+python-dotenv
