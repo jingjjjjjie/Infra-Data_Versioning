@@ -1,0 +1,34 @@
+services:
+    minio:
+        image: quay.io/minio/minio:latest
+        container_name: minio
+        ports:
+            - "9000:9000" # the S3-compatible API that clients (and lakeFS) talk to
+            - "9090:9090" # the web console (object browser for minio)
+        environment:
+            MINIO_ROOT_USER: admin
+            MINIO_ROOT_PASSWORD: password
+        volumes:
+            - ./system_data/minio_data:/data # stores the actual files on your disk
+        command: server /data --console-address ":9090" # starts minio and sets the ocnsole port
+
+    lakefs:
+        image: treeverse/lakefs:latest
+        container_name: lakefs
+        ports:
+            - "8200:8000"
+        user: "0"
+        depends_on:
+            - minio
+        environment:
+            LAKEFS_DATABASE_TYPE: local # store lakeFS metadata (commits, branches) in a local file instead of postgres
+            LAKEFS_DATABASE_LOCAL_PATH: /lakefs_metadata # where that metadata file lives inside the container
+            LAKEFS_BLOCKSTORE_TYPE: s3 # use S3-compatible storage for the actual data
+            LAKEFS_BLOCKSTORE_S3_FORCE_PATH_STYLE: "true"
+            LAKEFS_BLOCKSTORE_S3_ENDPOINT: http://minio:9000 # point to your MinIO container (minio resolves because both are in the same docker-compose network)
+            LAKEFS_BLOCKSTORE_S3_CREDENTIALS_ACCESS_KEY_ID: admin #  MinIO admin credentials so lakeFS can read/write buckets
+            LAKEFS_BLOCKSTORE_S3_CREDENTIALS_SECRET_ACCESS_KEY: password
+            LAKEFS_AUTH_ENCRYPT_SECRET_KEY: "my-super-secret-key-change-me"
+            LAKEFS_BLOCKSTORE_S3_DISABLE_PRE_SIGNED: "true" #  secret used to encrypt lakeFS auth tokens (change this to something random in production)
+        volumes:
+            - ./system_data/lakefs_metadata:/lakefs_metadata
