@@ -6,10 +6,10 @@ services:
             - "9000:9000" # the S3-compatible API that clients (and lakeFS) talk to
             - "9090:9090" # the web console (object browser for minio)
         environment:
-            MINIO_ROOT_USER: admin
-            MINIO_ROOT_PASSWORD: password
+            MINIO_ROOT_USER: wiseai
+            MINIO_ROOT_PASSWORD: wiseai031218
         volumes:
-            - ./system_data/minio_data:/data # stores the actual files on your disk
+            - /mnt5/minio_data:/data # stores the actual files on your disk
         command: server /data --console-address ":9090" # starts minio and sets the ocnsole port
 
     lakefs:
@@ -26,9 +26,9 @@ services:
             LAKEFS_BLOCKSTORE_TYPE: s3 # use S3-compatible storage for the actual data
             LAKEFS_BLOCKSTORE_S3_FORCE_PATH_STYLE: "true"
             LAKEFS_BLOCKSTORE_S3_ENDPOINT: http://minio:9000 # point to your MinIO container (minio resolves because both are in the same docker-compose network)
-            LAKEFS_BLOCKSTORE_S3_CREDENTIALS_ACCESS_KEY_ID: admin #  MinIO admin credentials so lakeFS can read/write buckets
-            LAKEFS_BLOCKSTORE_S3_CREDENTIALS_SECRET_ACCESS_KEY: password
+            LAKEFS_BLOCKSTORE_S3_CREDENTIALS_ACCESS_KEY_ID: wiseai #  MinIO admin credentials so lakeFS can read/write buckets
+            LAKEFS_BLOCKSTORE_S3_CREDENTIALS_SECRET_ACCESS_KEY: wiseai031218
             LAKEFS_AUTH_ENCRYPT_SECRET_KEY: "my-super-secret-key-change-me"
             LAKEFS_BLOCKSTORE_S3_DISABLE_PRE_SIGNED: "true" #  secret used to encrypt lakeFS auth tokens (change this to something random in production)
         volumes:
-            - ./system_data/lakefs_metadata:/lakefs_metadata
+            - /mnt5/lakefs_metadata:/lakefs_metadata

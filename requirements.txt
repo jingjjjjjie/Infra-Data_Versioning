@@ -1,5 +1,8 @@
 lakefs
-requests
 boto3
 pandas
 python-dotenv
+fastapi
+uvicorn
+python-multipart
+pyarrow
